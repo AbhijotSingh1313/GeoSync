@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoSync - Location Intelligence & Safety</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="header-left">
+                        <h1 class="app-title">🌍 GeoSync</h1>
+                        <span class="app-subtitle">Location Intelligence & Safety</span>
+                    </div>
+                    <div class="header-right">
+                        <div class="user-time">
+                            <span class="time-label">Your time:</span>
+                            <span class="current-time" id="userTime">--:--</span>
+                        </div>
+                        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                            <span class="theme-icon">🌙</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="container">
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <input 
+                            type="text" 
+                            id="locationSearch" 
+                            class="form-control search-input" 
+                            placeholder="Search for a location..."
+                            autocomplete="off"
+                        >
+                        <div class="search-suggestions" id="searchSuggestions"></div>
+                        <div class="search-loading" id="searchLoading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn--primary detect-location" id="detectLocationBtn">
+                        📍 Detect My Location
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Welcome State -->
+                <div class="welcome-state" id="welcomeState">
+                    <div class="welcome-card card">
+                        <div class="card__body">
+                            <h2>Welcome to GeoSync</h2>
+                            <p>Search for any location to get comprehensive information including:</p>
+                            <ul class="feature-list">
+                                <li>🕐 Local time and timezone information</li>
+                                <li>🌤️ Current weather conditions</li>
+                                <li>🌍 Recent earthquake activity</li>
+                                <li>🛡️ Safety assessment</li>
+                            </ul>
+                            <p>Start by searching for a location or detecting your current position.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-state hidden" id="loadingState">
+                    <div class="loading-card card">
+                        <div class="card__body">
+                            <div class="loading-content">
+                                <div class="spinner large"></div>
+                                <h3>Loading location data...</h3>
+                                <p>Fetching weather, earthquake, and timezone information</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div class="error-state hidden" id="errorState">
+                    <div class="error-card card">
+                        <div class="card__body">
+                            <div class="error-content">
+                                <span class="error-icon">⚠️</span>
+                                <h3>Unable to load location data</h3>
+                                <p id="errorMessage">Please try again or search for a different location.</p>
+                                <button class="btn btn--secondary" id="retryBtn">Try Again</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Data -->
+                <div class="location-data hidden" id="locationData">
+                    <!-- Location Info -->
+                    <div class="location-info card">
+                        <div class="card__body">
+                            <div class="location-header">
+                                <h2 class="location-name" id="locationName">--</h2>
+                                <div class="location-coords">
+                                    <span id="locationCoords">--°, --°</span>
+                                </div>
+                            </div>
+                            <div class="time-info">
+                                <div class="local-time">
+                                    <span class="time-label">Local time:</span>
+                                    <span class="time-value" id="localTime">--:--</span>
+                                    <span class="timezone" id="timezone">--</span>
+                                </div>
+                                <div class="time-difference">
+                                    <span class="diff-label">Time difference:</span>
+                                    <span class="diff-value" id="timeDifference">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Safety Assessment -->
+                    <div class="safety-assessment card">
+                        <div class="card__body">
+                            <div class="safety-header">
+                                <h3>Safety Assessment</h3>
+                                <div class="safety-indicator" id="safetyIndicator">
+                                    <span class="safety-level" id="safetyLevel">Unknown</span>
+                                    <span class="safety-icon" id="safetyIcon">❓</span>
+                                </div>
+                            </div>
+                            <div class="safety-details">
+                                <div class="safety-factors">
+                                    <div class="safety-factor">
+                                        <span class="factor-label">Weather:</span>
+                                        <span class="factor-status" id="weatherSafety">--</span>
+                                    </div>
+                                    <div class="safety-factor">
+                                        <span class="factor-label">Seismic Activity:</span>
+                                        <span class="factor-status" id="seismicSafety">--</span>
+                                    </div>
+                                </div>
+                                <p class="safety-note" id="safetyNote">Assessing safety conditions...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weather Info -->
+                    <div class="weather-info card">
+                        <div class="card__body">
+                            <h3>Current Weather</h3>
+                            <div class="weather-current">
+                                <div class="weather-main">
+                                    <span class="weather-icon" id="weatherIcon">🌤️</span>
+                                    <div class="weather-temp">
+                                        <span class="temp-value" id="temperature">--°</span>
+                                        <span class="temp-unit">C</span>
+                                    </div>
+                                </div>
+                                <div class="weather-details">
+                                    <p class="weather-description" id="weatherDescription">--</p>
+                                    <div class="weather-stats">
+                                        <div class="weather-stat">
+                                            <span class="stat-label">Feels like:</span>
+                                            <span class="stat-value" id="feelsLike">--°C</span>
+                                        </div>
+                                        <div class="weather-stat">
+                                            <span class="stat-label">Humidity:</span>
+                                            <span class="stat-value" id="humidity">--%</span>
+                                        </div>
+                                        <div class="weather-stat">
+                                            <span class="stat-label">Wind:</span>
+                                            <span class="stat-value" id="windSpeed">-- km/h</span>
+                                        </div>
+                                        <div class="weather-stat">
+                                            <span class="stat-label">Precipitation:</span>
+                                            <span class="stat-value" id="precipitation">-- mm</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Earthquake Info -->
+                    <div class="earthquake-info card">
+                        <div class="card__body">
+                            <h3>Recent Earthquakes (7 days, 100km radius)</h3>
+                            <div class="earthquake-list" id="earthquakeList">
+                                <div class="earthquake-loading">
+                                    <div class="spinner"></div>
+                                    <span>Loading earthquake data...</span>
+                                </div>
+                            </div>
+                            <div class="earthquake-footer">
+                                <a href="https://earthquake.usgs.gov/" target="_blank" class="data-source-link">
+                                    Data source: USGS Earthquake Hazards Program
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="data-sources">
+                        <span class="sources-label">Data sources:</span>
+                        <a href="https://openstreetmap.org/" target="_blank">OpenStreetMap</a>
+                        <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a>
+                        <a href="https://earthquake.usgs.gov/" target="_blank">USGS</a>
+                    </div>
+                    <div class="refresh-info">
+                        <span>Last updated: <span id="lastUpdated">--</span></span>
+                        <span>•</span>
+                        <span>Auto-refresh: <span id="nextRefresh">--</span></span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
